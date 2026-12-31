@@ -59,70 +59,6 @@
     return m;
   });
 
-  /* our own cartoon guide: sits on a stool, watches and points at the pointer */
-  const ball = (color, r, x, y, z, parent, sx = 1, sy = 1, sz = 1) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), new THREE.MeshPhongMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(0.35) }));
-    m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m;
-  };
-  const guy = new THREE.Group();
-  const limb = (color, r, a, b, parent = guy) => {
-    const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), dir = to.clone().sub(from);
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, dir.length(), 16),
-      new THREE.MeshPhongMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(0.35) }));
-    m.position.copy(from).addScaledVector(dir, 0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-    parent.add(m);
-    ball(color, r, ...a, parent); ball(color, r * 0.85, ...b, parent);
-  };
-  const skin = 0xf0b58a, shirt = 0x2f7bff, jeans = 0x2b3550, wood = 0x9a6a3a, hair = 0x2a1a12;
-  /* chair */
-  limb(wood, 0.09, [-0.45, -0.55, -0.3], [-0.45, 0.45, -0.38]);
-  limb(wood, 0.09, [0.45, -0.55, -0.3], [0.45, 0.45, -0.38]);
-  limb(wood, 0.12, [-0.45, 0.45, -0.38], [0.45, 0.45, -0.38]);
-  ball(wood, 0.6, 0, -0.55, -0.05, guy, 1, 0.18, 0.85);
-  [-0.42, 0.42].forEach(x => limb(wood, 0.07, [x, -0.6, -0.2], [x, -1.55, -0.25]));
-  /* body and legs */
-  limb(shirt, 0.36, [0, -0.3, 0], [0, 0.42, 0.02]);
-  ball(jeans, 0.36, 0, -0.35, 0, guy, 1.05, 0.7, 0.9);
-  [-1, 1].forEach(x => {
-    limb(jeans, 0.17, [x * 0.2, -0.4, 0.05], [x * 0.32, -0.45, 0.62]);
-    limb(jeans, 0.14, [x * 0.32, -0.45, 0.62], [x * 0.34, -1.38, 0.68]);
-    ball(0xffffff, 0.17, x * 0.34, -1.5, 0.8, guy, 1, 0.7, 1.6);
-    ball(0xc4101c, 0.172, x * 0.34, -1.55, 0.8, guy, 1.02, 0.3, 1.62);
-  });
-  /* resting arm */
-  limb(shirt, 0.14, [0.38, 0.36, 0], [0.62, -0.02, 0.1]);
-  limb(skin, 0.1, [0.62, -0.02, 0.1], [0.4, -0.34, 0.45]);
-  ball(skin, 0.13, 0.38, -0.36, 0.48, guy);
-  /* head */
-  limb(skin, 0.12, [0, 0.45, 0.02], [0, 0.66, 0.04]);
-  const head = new THREE.Group(); head.position.y = 1.08; guy.add(head);
-  ball(skin, 0.48, 0, 0, 0, head, 1, 1.05, 0.95);
-  ball(hair, 0.5, 0, 0.19, -0.07, head, 1.03, 0.82, 1);
-  [[-0.24, 0.5, 0.2], [0, 0.57, 0.22], [0.24, 0.51, 0.18]].forEach(c => ball(hair, 0.2, ...c, head));
-  [-1, 1].forEach(x => {
-    ball(skin, 0.11, x * 0.49, -0.02, 0, head, 0.6, 1, 0.8);
-    ball(0xffffff, 0.11, x * 0.17, 0.03, 0.41, head);
-    ball(0x3a2414, 0.062, x * 0.17, 0.03, 0.51, head);
-    ball(0xffffff, 0.018, x * 0.17 + 0.025, 0.06, 0.575, head);
-    limb(hair, 0.028, [x * 0.07, 0.19, 0.48], [x * 0.28, 0.2, 0.44], head);
-  });
-  ball(0xe39a70, 0.075, 0, -0.09, 0.48, head);
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.028, 10, 24, Math.PI), new THREE.MeshBasicMaterial({ color: 0x7a2420 }));
-  smile.position.set(0, -0.19, 0.45); smile.rotation.z = Math.PI; head.add(smile);
-  /* pointing arm follows the pointer */
-  const arm = new THREE.Group(); arm.position.set(-0.38, 0.36, 0.05); guy.add(arm);
-  limb(shirt, 0.14, [0, 0, 0], [0, -0.05, 0.45], arm);
-  limb(skin, 0.1, [0, -0.05, 0.45], [0, 0, 0.88], arm);
-  ball(skin, 0.13, 0, 0, 0.96, arm);
-  limb(skin, 0.042, [0, 0.03, 1.02], [0, 0.04, 1.24], arm);
-  guy.position.set(narrow ? 0.55 : 2.9, narrow ? -0.95 : -0.42, 4.2);
-  guy.scale.setScalar(narrow ? 0.65 : 1);
-  scene.add(guy);
-  const guyLight = new THREE.PointLight(0xffffff, 0.5, 4);
-  guyLight.position.set(guy.position.x, 0.5, 6);
-  scene.add(guyLight);
-
   /* red carpet that unrolls */
   const long = 70;
   const carpetGeo = new THREE.PlaneGeometry(narrow ? 1.8 : 3, long, 1, 140);
@@ -133,16 +69,6 @@
   roll.rotation.z = Math.PI / 2;
   scene.add(carpet, roll);
 
-  /* flying confetti and shapes */
-  const bits = Array.from({ length: 160 }, (_, n) => {
-    const color = [0xffd35c, 0xff3b4a, 0x55a0ff, 0xffffff, 0x45e0b0][n % 5];
-    const shape = n % 9 ? new THREE.PlaneGeometry(0.09, 0.16) : new THREE.OctahedronGeometry(0.13);
-    const m = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
-    const side = n % 2 ? 1 : -1;
-    m.position.set(side * (1.6 + Math.random() * 4), Math.random() * 7 - 3, 6 - Math.random() * 60);
-    scene.add(m);
-    return m;
-  });
   renderer.domElement.addEventListener('click', () => { if (scrollY < innerHeight * 0.5) scrollTo({ top: innerHeight, behavior: 'smooth' }); });
 
   /* floating project screens, left and right */
@@ -208,14 +134,6 @@
     carpet.scale.z = Math.max(0.01, Math.min(1, (p - 0.04) / 0.3));
     roll.position.set(0, -2.9, 6 - long * carpet.scale.z);
     roll.visible = carpet.scale.z < 1;
-    head.rotation.set(-pointer.y * 0.4, pointer.x * 0.7 - 0.2, 0);
-    arm.lookAt(pointer.x * 6, pointer.y * 3.5, 6);
-    guy.position.y = (narrow ? -0.95 : -0.42) + Math.sin(t / 500) * 0.05;
-    bits.forEach((m, n) => {
-      m.rotation.x = t / 700 + n; m.rotation.y = t / 900 + n;
-      m.position.y -= 0.008 + (n % 4) * 0.003;
-      if (m.position.y < -3) m.position.y = 4;
-    });
     torch.position.set(0, 0.4, z);
     torch.target.position.set(pointer.x * 4 * Math.max(0.5, camera.aspect / 1.6), pointer.y * 3, z - 6);
     const h = hit();
